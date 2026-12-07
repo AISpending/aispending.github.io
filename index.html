@@ -82,8 +82,10 @@ $('#close').onclick=()=>$('#detail').hidePopover();$('#detail').onclick=e=>{if(e
 function valueLabel(r){return (({exact:'',gt:'> ',gte:'≥ ',approx:'≈ '})[r.comparison_operator]||'')+fmt(r.value)}
 function monthIndex(r){const p=r.period,y=Number(p.slice(0,4));return y*12+(p.endsWith('-9M')?0:p.includes('-H')?(Number(p.at(-1))-1)*6:p.includes('-Q')?(Number(p.at(-1))-1)*3:p.length>4?Number(p.slice(5,7))-1:0)}
 function companyName(key){if(key.startsWith('china_mobile_'))return 'China Mobile';if(key.startsWith('china_telecom_'))return 'China Telecom';if(key.startsWith('china_unicom_'))return 'China Unicom';const p=key.split('_')[0];return ({aws:'Amazon / AWS',amazon:'Amazon / AWS',google:'Alphabet',census:'Census',nbs:'NBS China',coreweave:'CoreWeave',minimax:'MiniMax',openai:'OpenAI',gds:'GDS',vnet:'VNET'})[p]||p[0].toUpperCase()+p.slice(1)}
+const ZH={"Alibaba": "阿里巴巴", "Tencent": "腾讯", "Baidu": "百度", "China Mobile": "中国移动", "China Telecom": "中国电信", "China Unicom": "中国联通", "GDS": "万国数据", "VNET": "世纪互联", "Huawei": "华为", "Zhipu": "智谱", "Moonshot / Kimi": "月之暗面", "ByteDance": "字节跳动"};
+function companyLabel(c){return ZH[c]?c+' '+ZH[c]:c}
 function chartRuns(rows){const groups=[];for(const r of rows){const step=(r.frequency.toLowerCase()==='annual'||r.frequency.toLowerCase().includes('nine-month'))?12:r.frequency.toLowerCase().includes('half')?6:r.frequency.toLowerCase().includes('quarter')?3:1;const group=groups.at(-1);if(!group||monthIndex(r)-monthIndex(group.at(-1))!==step)groups.push([r]);else group.push(r)}return groups}
-for(const c of [...new Set(Object.keys(D.metrics).map(companyName))].sort())$('#chartcompany').insertAdjacentHTML('beforeend',`<option>${esc(c)}</option>`);
+for(const c of [...new Set(Object.keys(D.metrics).map(companyName))].sort())$('#chartcompany').insertAdjacentHTML('beforeend',`<option value="${esc(c)}">${esc(companyLabel(c))}</option>`);
 const caseArchives = false;
 function projectNotes(key) {
  return Object.entries(D.project_cases).filter(([,c])=>c.metric===key).map(([id,c])=>caseNote(id,c)).join('');
@@ -171,10 +173,10 @@ if(linkedCase){
 
 function renderDefinitions(){
  const rows=D.definitions.filter(r=>($('#definitionsample').value==='All'||r.sample===$('#definitionsample').value)&&($('#definitioncompany').value==='All'||r.company===$('#definitioncompany').value));
- $('#definitiontable').innerHTML='<table><thead><tr>'+['Company','Measure / definition','Basis','Frequency / unit','Published / pending / excluded','Published range'].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.company)}<br><small>${esc(r.sample)}</small></td><td><strong>${esc(r.metric_name)}</strong><details><summary>Scope and periods</summary><p>${esc(r.definition)}</p><p>Published periods: ${esc(r.periods||'None')}</p>${r.definition_url?`<a href="${esc(r.definition_url)}" target="_blank" rel="noopener">Official definition source</a>`:''}</details></td><td>${esc(r.measure_basis)}</td><td>${esc(r.frequency)}<br>${esc(r.unit)}</td><td>${r.published_count} / ${r.pending_count} / ${r.excluded_count}</td><td>${esc(r.coverage)}</td></tr>`).join('')+'</tbody></table>';
+ $('#definitiontable').innerHTML='<table><thead><tr>'+['Company','Measure / definition','Basis','Frequency / unit','Published / pending / excluded','Published range'].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(companyLabel(r.company))}<br><small>${esc(r.sample)}</small></td><td><strong>${esc(r.metric_name)}</strong><details><summary>Scope and periods</summary><p>${esc(r.definition)}</p><p>Published periods: ${esc(r.periods||'None')}</p>${r.definition_url?`<a href="${esc(r.definition_url)}" target="_blank" rel="noopener">Official definition source</a>`:''}</details></td><td>${esc(r.measure_basis)}</td><td>${esc(r.frequency)}<br>${esc(r.unit)}</td><td>${r.published_count} / ${r.pending_count} / ${r.excluded_count}</td><td>${esc(r.coverage)}</td></tr>`).join('')+'</tbody></table>';
 }
 for(const [id,field] of [['definitionsample','sample'],['definitioncompany','company']]){
- for(const value of [...new Set(D.definitions.map(r=>r[field]))].sort()){const option=document.createElement('option');option.value=value;option.textContent=value;$('#'+id).append(option)}
+ for(const value of [...new Set(D.definitions.map(r=>r[field]))].sort()){const option=document.createElement('option');option.value=value;option.textContent=field==='company'?companyLabel(value):value;$('#'+id).append(option)}
  $('#'+id).onchange=renderDefinitions;
 }
 renderDefinitions();
@@ -185,7 +187,7 @@ const viewControl=document.createElement('div');viewControl.className='controls'
 viewControl.innerHTML='<label>Coverage view<select id="coverageview"><option>Fixed eight companies</option><option>All company periods</option><option>Investment comparisons</option><option>Private disclosures</option></select></label><label id="periodsamplelabel" hidden>Sample<select id="periodsample"><option>All</option></select></label><label id="periodcompanylabel" hidden>Company<select id="periodcompany"><option>All</option></select></label>';
 $('#coverage').insertBefore(viewControl,$('#fixedcoverage'));
 for(const name of [...new Set(E.period_matrix.map(r=>r.sample))].sort())$('#periodsample').insertAdjacentHTML('beforeend',`<option>${esc(name)}</option>`);
-for(const name of [...new Set(E.period_matrix.map(r=>r.company))].sort())$('#periodcompany').insertAdjacentHTML('beforeend',`<option>${esc(name)}</option>`);
+for(const name of [...new Set(E.period_matrix.map(r=>r.company))].sort())$('#periodcompany').insertAdjacentHTML('beforeend',`<option value="${esc(name)}">${esc(companyLabel(name))}</option>`);
 function comparisonDetail(metric){
  const row=E.investment_comparisons.find(r=>r.metric===metric);if(!row)return;
  $('#detailcontent').innerHTML=`<h2>${esc(row.metric_name)}</h2><p>${esc(row.scope)}</p><p>${esc(row.window)} · ${esc(row.period_basis)} · ${esc(row.unit)}</p>`+Object.entries(row.years).map(([year,c])=>`<h3>${year}: ${c.value==null?'Not available':fmt(c.value)}</h3><p>${esc(c.method)}</p><p>${c.record_ids.map(id=>`<button data-comparison-record="${esc(id)}">${esc(id.split(':')[1])}</button>`).join(' ')}</p>`).join('');
