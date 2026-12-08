@@ -9,6 +9,7 @@ body.tracker-page { max-width: none; margin: 0; padding: 0; }
 .tracker-page > main { box-sizing: border-box; margin: 0 auto; padding: 1.25rem clamp(1rem, 3vw, 2rem) 4rem; }
 .tracker-dashboard > main, .tracker-review > main { max-width: 1180px; }
 .tracker-projects > main { max-width: 1080px; }
+.tracker-about > main { max-width: 1180px; }
 .tracker-header { position: sticky; top: 0; z-index: 10; display: block; margin: 0; background: #fff; border-bottom: 1px solid #ccd5d9; color: #24323b; }
 .tracker-header-inner { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: .65rem clamp(1rem, 3vw, 2rem) .3rem; }
 .tracker-header .tracker-title { display: block; margin: 0; color: inherit; font: 600 clamp(1.5rem, 3vw, 2.08rem)/1.12 system-ui, sans-serif; letter-spacing: -.035em; text-decoration: none; }
@@ -31,12 +32,45 @@ nav[role=tablist] { align-items: baseline; }
   .tracker-header { position: static; }
   .tracker-nav { display: none !important; }
 }
+
+.tracker-dashboard .statusline { background: none; padding: 0; margin: 14px 0 4px; color: #63737d; font-size: 13px; }
+#questions { margin: 8px 0 52px; }
+.tracker-home #overview > :not(#questions) { display: none; }
+.methods-link { display: none; margin: 0 0 4px; font-size: 14px; color: #63737d; }
+.tracker-view-data .methods-link { display: block; }
+#questions .question { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 40px; padding: 26px 0; border-top: 1px solid #dde4e8; }
+#questions .question:first-child { border-top: 1px solid #24323b; }
+#questions h2 { font-size: 21px; line-height: 1.3; letter-spacing: -.01em; margin: 0; }
+#questions .answer > p { margin: 0 0 8px; }
+#questions .lead { font-size: 17px; }
+#questions .lead strong { font-size: 26px; font-weight: 600; margin-right: 4px; }
+#questions .note { font-size: 13px; color: #63737d; }
+#questions table { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 14px; }
+#questions th { text-align: left; font-size: 12px; font-weight: 600; color: #63737d; padding: 0 10px 6px 0; border-bottom: 1px solid #ccd5d9; }
+#questions td { padding: 7px 10px 7px 0; border-bottom: 1px solid #eef2f4; vertical-align: baseline; }
+#questions td a { text-decoration: none; }
+#questions td a:hover, #questions td a:focus-visible { text-decoration: underline; }
+#questions td.num,#questions th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#questions tr.region td { padding-top: 14px; font-size: 12px; font-weight: 600; color: #63737d; border-bottom: 0; }
+#questions .more { font-size: 14px; }
+.cite { margin: 10px 0 0; font-size: 13px; }
+.cite summary { color: #28617a; cursor: pointer; }
+.cite p { margin: 6px 0 0; }
+.chart:target { animation: chart-target 2.4s ease-out; }
+@keyframes chart-target { from { background: #eef4f6; } to { background: transparent; } }
+@media (max-width: 760px) {
+  #questions .question { grid-template-columns: 1fr; padding: 20px 0; }
+  #questions h2 { font-size: 19px; }
+  #questions .measure { display: none; }
+}
 </style></head><body class="tracker-page tracker-dashboard"><header class="tracker-header"><div class="tracker-header-inner"><h1 class="tracker-title">AI Spending Tracker</h1><p class="tracker-tagline">Tracking the money behind the AI boom.</p><nav class="tracker-nav" aria-label="Research topics">
-<a href="index.html">Capital Expenditure</a>
+<a href="index.html">Overview</a>
+<a href="index.html?view=capex">Capital Expenditure</a>
 <a href="index.html?view=revenue">Revenue</a>
 <a href="Large_Projects.html">Major Projects</a>
 <a href="Large_Projects.html#financing">Financing</a>
 <a href="index.html?view=data">Data</a>
+<a href="About.html">About</a>
 </nav></div></header><script>
 (() => {
   const header = document.querySelector('.tracker-header');
@@ -50,8 +84,8 @@ nav[role=tablist] { align-items: baseline; }
   const current = () => page === 'Large_Projects.html'
     ? (location.hash === '#financing' ? 'Large_Projects.html#financing' : 'Large_Projects.html')
     : page === 'index.html'
-      ? ({revenue: 'index.html?view=revenue', 'cloud-revenue': 'index.html?view=revenue', data: 'index.html?view=data'}[view] || 'index.html')
-      : '';
+      ? ({capex: 'index.html?view=capex', revenue: 'index.html?view=revenue', 'cloud-revenue': 'index.html?view=revenue', data: 'index.html?view=data'}[view] || 'index.html')
+      : page === 'About.html' ? 'About.html' : '';
   const mark = () => header.querySelectorAll('.tracker-nav a').forEach(link =>
     link.getAttribute('href') === current() ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current'));
   mark();
@@ -62,7 +96,7 @@ nav[role=tablist] { align-items: baseline; }
 <div class="statusline" id="status"></div>
 <p class="muted" id="lastsuccess" style="font-size:12px"></p>
 <nav role="tablist" aria-label="Dashboard tools"><button role="tab" aria-selected="true" data-tab="overview">Overview</button><button role="tab" aria-selected="false" data-tab="explore">Explore data</button><button role="tab" aria-selected="false" data-tab="coverage">Company coverage</button><button role="tab" data-tab="definitions" aria-selected="false">Definitions &amp; scope</button><button role="tab" aria-selected="false" data-tab="updates">Sources</button></nav>
-<section id="overview"><div class="toolbar"><p class="caveat">Each chart shows one company’s own measure, in its original currency and reporting period. Measures differ and are not additive. <a href="index.html?view=data#definitions">How to read the charts</a> · <a class="source-review-link" href="Observation_Review.html">Source review</a></p><label hidden>Evidence<select id="topic"><option>Investment</option><option>Domestic investment</option><option>Cloud revenue</option><option>IDC revenue</option><option>AI-lab revenue</option><option>Private disclosures</option></select></label><label>Company / source<select id="chartcompany"><option>All</option></select></label><label>Chart history<select id="chartstart"><option value="2024">Since 2024</option><option value="2014">All available history</option></select></label></div><p class="notice" id="topicnote"></p><div id="charts"></div><div id="overviewnote" class="notice"></div></section>
+<p class="methods-link">How these figures are collected and checked: <a href="About.html#methods">Methods</a></p><section id="overview"><section id="questions" aria-label="Key questions"><div class="question"><h2>How much is being spent to build US data centers?</h2><div class="answer"><p class="lead"><strong>$9.1 billion</strong> in October 2026, +99.6% from a year earlier.</p><p class="note">Private data center construction spending reported by the US Census Bureau: actual monthly spending, not seasonally adjusted, excluding servers, racks and land.</p><p class="more"><a href="index.html?view=capex#chart-census_private_data_center">Monthly series since 2014</a></p></div></div><div class="question"><h2>How much are the largest AI companies spending?</h2><div class="answer"><table><thead><tr><th>Company</th><th class="measure">Measure</th><th>Latest</th><th class="num">Amount</th><th class="num">Year over year</th></tr></thead><tbody><tr class="region"><td colspan="5">United States</td></tr><tr><td>Alphabet</td><td class="measure"><a href="index.html?view=capex#chart-alphabet_cash_ppe">Alphabet cash purchases of PP&amp;E</a></td><td>2026-Q3</td><td class="num">USD 51.4 bn</td><td class="num">+114.4%</td></tr><tr><td>Amazon / AWS</td><td class="measure"><a href="index.html?view=capex#chart-amazon_cash_ppe">Amazon cash purchases of PP&amp;E</a></td><td>2026-Q3</td><td class="num">USD 77.3 bn</td><td class="num">+120.1%</td></tr><tr><td>Meta</td><td class="measure"><a href="index.html?view=capex#chart-meta_cash_ppe">Meta cash purchases of PP&amp;E</a></td><td>2026-Q3</td><td class="num">USD 33.9 bn</td><td class="num">+80.3%</td></tr><tr><td>Microsoft</td><td class="measure"><a href="index.html?view=capex#chart-microsoft_cash_ppe">Microsoft cash additions to PP&amp;E</a></td><td>2026-Q3</td><td class="num">USD 39.4 bn</td><td class="num">+103.0%</td></tr><tr><td>Oracle</td><td class="measure"><a href="index.html?view=capex#chart-oracle_cash_capex">Oracle cash capital expenditures</a></td><td>2026-08</td><td class="num">USD 28.5 bn</td><td class="num">+235.2%</td></tr><tr class="region"><td colspan="5">China</td></tr><tr><td>Alibaba <span class="zh" lang="zh-CN">阿里巴巴</span></td><td class="measure"><a href="index.html?view=capex#chart-alibaba_reported_capex">Alibaba reported capital expenditures</a></td><td>2026-Q3</td><td class="num">CNY 50.5 bn</td><td class="num">+60.2%</td></tr><tr><td>Tencent <span class="zh" lang="zh-CN">腾讯</span></td><td class="measure"><a href="index.html?view=capex#chart-tencent_reported_capex">Tencent reported capital expenditures</a></td><td>2026-Q3</td><td class="num">CNY 81.4 bn</td><td class="num">+527.2%</td></tr><tr><td>Baidu <span class="zh" lang="zh-CN">百度</span></td><td class="measure"><a href="index.html?view=capex#chart-baidu_reported_capex">Baidu consolidated capital expenditures</a></td><td>2026-Q3</td><td class="num">CNY 7.3 bn</td><td class="num">+116.1%</td></tr></tbody></table><p class="note">Each company’s own reported measure, in its original currency. The measures differ, so the amounts are not added together. Oracle’s period is the month its fiscal quarter ends.</p><p class="more"><a href="index.html?view=capex">All company charts</a></p></div></div><div class="question"><h2>Where are the major projects?</h2><div class="answer"><p class="lead"><strong>154</strong> named data-center projects: 65 in the United States and 89 in China, plus 37 regional, multi-site or corporate disclosures.</p><p class="note">Most listed: Texas (15), Pennsylvania (8), Ohio (7) in the US; Hebei (17), Gansu (9), Inner Mongolia (8) in China. Each project links to its owner’s filings or official announcements.</p><p class="more"><a href="Large_Projects.html">Project register</a> · <a href="Large_Projects.html#financing">How projects are financed</a></p></div></div></section><script>(()=>{const v=new URLSearchParams(location.search).get('view');if(!v&&location.hash){location.replace('?view=capex'+location.hash);return}if(v){document.getElementById('questions').hidden=true;document.body.classList.add('tracker-view-'+v)}else document.body.classList.add('tracker-home')})()</script><div class="toolbar"><p class="caveat">Each chart shows one company’s own measure, in its original currency and reporting period. Measures differ and are not additive. <a href="index.html?view=data#definitions">How to read the charts</a> · <a class="source-review-link" href="Observation_Review.html">Source review</a></p><label hidden>Evidence<select id="topic"><option>Investment</option><option>Domestic investment</option><option>Cloud revenue</option><option>IDC revenue</option><option>AI-lab revenue</option><option>Private disclosures</option></select></label><label>Company / source<select id="chartcompany"><option>All</option></select></label><label>Chart history<select id="chartstart"><option value="2024">Since 2024</option><option value="2014">All available history</option></select></label></div><p class="notice" id="topicnote"></p><div id="charts"></div><div id="overviewnote" class="notice"></div></section>
 <section id="explore" hidden><h2>Explore observations</h2><div class="controls">
 <label>Metric<select id="metric"><option value="all">All metrics</option></select></label>
 <label>From year<select id="from"></select></label><label>Through year<select id="through"></select></label>
@@ -98,6 +132,7 @@ function companyName(key){if(key.startsWith('china_mobile_'))return 'China Mobil
 const COMPANY={"names": {"Alibaba": "阿里巴巴", "Tencent": "腾讯", "Baidu": "百度", "China Mobile": "中国移动", "China Telecom": "中国电信", "China Unicom": "中国联通", "GDS": "万国数据", "VNET": "世纪互联", "Huawei": "华为", "Zhipu": "智谱", "Moonshot / Kimi": "月之暗面", "ByteDance": "字节跳动"}, "china": ["Alibaba", "Tencent", "Baidu", "China Mobile", "China Telecom", "China Unicom", "GDS", "VNET", "Huawei", "Zhipu", "Moonshot / Kimi", "ByteDance", "MiniMax"]},ZH=COMPANY.names;
 function companyLabel(c){return ZH[c]?c+' '+ZH[c]:c}
 const publicSite = true;
+const citable = {"census_private_data_center": {"csv": "data/a79d2eb714884b21/census_private_data_center.csv", "url": "https://aispending.github.io/index.html?view=capex#chart-census_private_data_center"}, "alphabet_cash_ppe": {"csv": "data/a79d2eb714884b21/alphabet_cash_ppe.csv", "url": "https://aispending.github.io/index.html?view=capex#chart-alphabet_cash_ppe"}};
 const view = new URLSearchParams(location.search).get('view') || '';
 const CHINA = new Set(COMPANY.china);
 const GROUPS = ['US companies', 'Chinese companies', 'Domestic statistics'];
@@ -169,8 +204,9 @@ function chartCard(key, m, start) {
  // The title usually names the company already; then only the Chinese name is added.
  const company = companyName(key), named = company.split(' / ').some(part => m.name.includes(part));
  const meta = [named ? (ZH[company] ? `<span lang="zh-CN">${esc(ZH[company])}</span>` : '') : esc(companyLabel(company)), esc(m.frequency), esc(m.geography)].filter(Boolean).join(' · ');
- const div = document.createElement('div'); div.className = 'chart';
- div.innerHTML = `<h3>${esc(m.name)}</h3><p class="meta">${meta}</p>${latest ? `<p class="figure"><span class="value" title="${esc(fmt(latest.value / divisor))}">${isRate ? latest.value.toFixed(1) + '%' : disp(latest.value / divisor)}</span><span class="unit">${esc(unit)} · ${esc(latest.period)}</span></p><p class="change">${change}</p>` : ''}${graph}<p class="scope">${esc(m.scope)}</p><div class="chart-actions"><button class="link" data-explore="${key}">Explore records</button>${caseLink}</div>`;
+ const c = citable[key], cite = c && latest ? `<details class="cite"><summary>Cite this chart</summary><p>AI Spending Tracker, “${esc(m.name)},” data through ${esc(latest.period)}, dataset ${esc(D.metadata.dataset_version)}. <a href="${esc(c.url)}">${esc(c.url)}</a></p><p><a href="${esc(c.csv)}" download>Download this chart’s data (CSV)</a>. The file is kept under this dataset version, so the link still works after later updates.</p></details>` : '';
+ const div = document.createElement('div'); div.className = 'chart'; div.id = 'chart-' + key;
+ div.innerHTML = `<h3>${esc(m.name)}</h3><p class="meta">${meta}</p>${latest ? `<p class="figure"><span class="value" title="${esc(fmt(latest.value / divisor))}">${isRate ? latest.value.toFixed(1) + '%' : disp(latest.value / divisor)}</span><span class="unit">${esc(unit)} · ${esc(latest.period)}</span></p><p class="change">${change}</p>` : ''}${graph}<p class="scope">${esc(m.scope)}</p><div class="chart-actions"><button class="link" data-explore="${key}">Explore records</button>${caseLink}</div>${cite}`;
  div.querySelectorAll('[data-record]').forEach(b => { b.onclick = () => showRecord(b.dataset.record, true); b.onkeydown = e => { if (e.key === 'Enter') showRecord(b.dataset.record, true) } });
  div.querySelector('[data-explore]').onclick = () => { $('#metric').value = key; $('#verification').value = 'verified'; refresh(); tab('explore') };
  return div;
@@ -252,6 +288,8 @@ const linkedCase=Object.entries(D.project_cases).find(([id])=>'#'+id.replaceAll(
 if(linkedCase){const metric=linkedCase[1].metric;const category=D.metrics[metric].category;$('#topic').value=category==='Cash adjustment'?'Investment':category;$('#chartcompany').value=companyName(metric)}
 refresh();renderCharts();
 if(publicSite){const tabs=document.querySelector('nav[role=tablist]');if(view==='data'){tabs.querySelector('[data-tab=overview]').hidden=true;const want=location.hash.slice(1);tab(['explore','coverage','definitions','updates'].includes(want)?want:'explore')}else tabs.hidden=true}
+// Fixed chart links: the cards are drawn after load, so scroll to the target once it exists.
+if(location.hash.startsWith('#chart-')){const card=document.getElementById(location.hash.slice(1));if(card)requestAnimationFrame(()=>card.scrollIntoView())}
 if(linkedCase){
  const note=document.getElementById(location.hash.slice(1));
  if(note){note.querySelector('details').open=true;requestAnimationFrame(()=>note.scrollIntoView())}

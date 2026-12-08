@@ -4,6 +4,7 @@ body.tracker-page { max-width: none; margin: 0; padding: 0; }
 .tracker-page > main { box-sizing: border-box; margin: 0 auto; padding: 1.25rem clamp(1rem, 3vw, 2rem) 4rem; }
 .tracker-dashboard > main, .tracker-review > main { max-width: 1180px; }
 .tracker-projects > main { max-width: 1080px; }
+.tracker-about > main { max-width: 1180px; }
 .tracker-header { position: sticky; top: 0; z-index: 10; display: block; margin: 0; background: #fff; border-bottom: 1px solid #ccd5d9; color: #24323b; }
 .tracker-header-inner { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: .65rem clamp(1rem, 3vw, 2rem) .3rem; }
 .tracker-header .tracker-title { display: block; margin: 0; color: inherit; font: 600 clamp(1.5rem, 3vw, 2.08rem)/1.12 system-ui, sans-serif; letter-spacing: -.035em; text-decoration: none; }
@@ -27,11 +28,13 @@ nav[role=tablist] { align-items: baseline; }
   .tracker-nav { display: none !important; }
 }
 </style><body class="tracker-page tracker-projects"><header class="tracker-header"><div class="tracker-header-inner"><a class="tracker-title" href="index.html">AI Spending Tracker</a><p class="tracker-tagline">Tracking the money behind the AI boom.</p><nav class="tracker-nav" aria-label="Research topics">
-<a href="index.html">Capital Expenditure</a>
+<a href="index.html">Overview</a>
+<a href="index.html?view=capex">Capital Expenditure</a>
 <a href="index.html?view=revenue">Revenue</a>
 <a href="Large_Projects.html">Major Projects</a>
 <a href="Large_Projects.html#financing">Financing</a>
 <a href="index.html?view=data">Data</a>
+<a href="About.html">About</a>
 </nav></div></header><script>
 (() => {
   const header = document.querySelector('.tracker-header');
@@ -45,8 +48,8 @@ nav[role=tablist] { align-items: baseline; }
   const current = () => page === 'Large_Projects.html'
     ? (location.hash === '#financing' ? 'Large_Projects.html#financing' : 'Large_Projects.html')
     : page === 'index.html'
-      ? ({revenue: 'index.html?view=revenue', 'cloud-revenue': 'index.html?view=revenue', data: 'index.html?view=data'}[view] || 'index.html')
-      : '';
+      ? ({capex: 'index.html?view=capex', revenue: 'index.html?view=revenue', 'cloud-revenue': 'index.html?view=revenue', data: 'index.html?view=data'}[view] || 'index.html')
+      : page === 'About.html' ? 'About.html' : '';
   const mark = () => header.querySelectorAll('.tracker-nav a').forEach(link =>
     link.getAttribute('href') === current() ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current'));
   mark();

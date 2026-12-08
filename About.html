@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="description" content="What the AI Spending Tracker covers, how each figure is checked against its official source, how to cite it, and who maintains it."><link rel="canonical" href="https://aispending.github.io/About.html"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About · AI Spending Tracker</title>
+<style>
+body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #24323b; margin: 0; }
+main h1 { font-size: 30px; letter-spacing: -.02em; margin: 1.2rem 0 .4rem; }
+main h2 { font-size: 21px; margin: 2.4rem 0 .5rem; padding-bottom: .4rem; border-bottom: 1px solid #dde4e8; }
+main > * { max-width: 760px; }
+main p, main li { max-width: 68ch; }
+main ul { padding-left: 1.2rem; }
+main li { margin: .35rem 0; }
+main a { color: #285c71; }
+.lede { font-size: 18px; color: #3a4a53; }
+.cite-text { padding: .8rem 1rem; background: #f2f6f8; font-size: 15px; }
+.muted { color: #63737d; font-size: 14px; }
+
+:root { scroll-padding-top: calc(var(--tracker-header-height, 9rem) + .75rem); }
+body.tracker-page { max-width: none; margin: 0; padding: 0; }
+.tracker-page > main { box-sizing: border-box; margin: 0 auto; padding: 1.25rem clamp(1rem, 3vw, 2rem) 4rem; }
+.tracker-dashboard > main, .tracker-review > main { max-width: 1180px; }
+.tracker-projects > main { max-width: 1080px; }
+.tracker-about > main { max-width: 1180px; }
+.tracker-header { position: sticky; top: 0; z-index: 10; display: block; margin: 0; background: #fff; border-bottom: 1px solid #ccd5d9; color: #24323b; }
+.tracker-header-inner { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: .65rem clamp(1rem, 3vw, 2rem) .3rem; }
+.tracker-header .tracker-title { display: block; margin: 0; color: inherit; font: 600 clamp(1.5rem, 3vw, 2.08rem)/1.12 system-ui, sans-serif; letter-spacing: -.035em; text-decoration: none; }
+.tracker-tagline { margin: .15rem 0 .45rem; font: 1rem/1.35 system-ui, sans-serif; color: #52636c; }
+nav.tracker-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.4rem; margin: 0; padding: .15rem 0 0; border: 0; border-top: 1px solid #dde4e8; }
+.tracker-nav a { padding: .24rem 0; color: #285c71; font: 600 .94rem/1.45 system-ui, sans-serif; text-decoration: none; }
+.tracker-nav a:hover, .tracker-nav a:focus-visible, .tracker-title:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+.tracker-nav a[aria-current=page] { color: #24323b; text-decoration: underline 2px #28617a; text-underline-offset: .42em; }
+nav[role=tablist] { align-items: baseline; }
+.source-review-link { font-size: .875rem; }
+#financing li { margin: .55rem 0; }
+#detail:popover-open { position: fixed; inset: calc(var(--tracker-header-height) + .5rem) 0 auto; margin: 0 auto; max-height: calc(100dvh - var(--tracker-header-height) - 1rem); overflow: auto; overscroll-behavior: contain; box-shadow: 0 .4rem 2rem #24323b26; }
+@media (max-width: 600px) {
+  .tracker-header-inner { padding-top: .45rem; }
+  .tracker-tagline { margin-bottom: .3rem; font-size: .91rem; }
+  nav.tracker-nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+  .tracker-nav a { font-size: .875rem; }
+}
+@media print {
+  .tracker-header { position: static; }
+  .tracker-nav { display: none !important; }
+}
+</style></head><body class="tracker-page tracker-about"><header class="tracker-header"><div class="tracker-header-inner"><a class="tracker-title" href="index.html">AI Spending Tracker</a><p class="tracker-tagline">Tracking the money behind the AI boom.</p><nav class="tracker-nav" aria-label="Research topics">
+<a href="index.html">Overview</a>
+<a href="index.html?view=capex">Capital Expenditure</a>
+<a href="index.html?view=revenue">Revenue</a>
+<a href="Large_Projects.html">Major Projects</a>
+<a href="Large_Projects.html#financing">Financing</a>
+<a href="index.html?view=data">Data</a>
+<a href="About.html">About</a>
+</nav></div></header><script>
+(() => {
+  const header = document.querySelector('.tracker-header');
+  const measure = () => document.documentElement.style.setProperty(
+    '--tracker-header-height', header.getBoundingClientRect().height + 'px');
+  measure();
+  new ResizeObserver(measure).observe(header);
+  // Mark the section the reader is in.
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const view = new URLSearchParams(location.search).get('view');
+  const current = () => page === 'Large_Projects.html'
+    ? (location.hash === '#financing' ? 'Large_Projects.html#financing' : 'Large_Projects.html')
+    : page === 'index.html'
+      ? ({capex: 'index.html?view=capex', revenue: 'index.html?view=revenue', 'cloud-revenue': 'index.html?view=revenue', data: 'index.html?view=data'}[view] || 'index.html')
+      : page === 'About.html' ? 'About.html' : '';
+  const mark = () => header.querySelectorAll('.tracker-nav a').forEach(link =>
+    link.getAttribute('href') === current() ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current'));
+  mark();
+  addEventListener('hashchange', mark);
+})();
+</script><main>
+<h1>About</h1>
+<p class="lede">The AI Spending Tracker follows the money behind AI infrastructure in the United States and China: what the largest companies invest, how much is being built, the cloud and AI revenue behind it, and the major data-center projects and how they are financed. Every figure links to the official document it comes from.</p>
+
+<h2 id="coverage">What it covers</h2>
+<ul>
+<li><strong>Company spending and revenue.</strong> 60 series from company filings and earnings releases, including capital expenditure, cash purchases of property and equipment, finance leases, and cloud and AI revenue.</li>
+<li><strong>Official statistics.</strong> US private data-center construction spending from the US Census Bureau, and China’s fixed-asset investment growth in the information sector from the National Bureau of Statistics.</li>
+<li><strong>Projects.</strong> 154 named data-center projects in the United States and China, and 37 regional, multi-site or corporate disclosures, with their owners, milestones, disclosed amounts and financing.</li>
+</ul>
+
+<h2 id="methods">Methods</h2>
+<ul>
+<li><strong>Official sources only.</strong> Each value is taken from a company filing, an earnings release, an exchange announcement or a statistical release. A copy of each source is archived when it is read, and the table and line the value came from are recorded.</li>
+<li><strong>Checked before publication.</strong> Each value passes documented checks: against SEC filing data where available, and against annual or component totals where the source allows. Before release, every published value is read again from its official source. In the current release all 514 values were confirmed, with no exceptions. <a href="Observation_Review.html">Source review</a></li>
+<li><strong>Each company’s own measure.</strong> Values keep the issuer’s definition, original currency and reporting period. They are not converted, added together, interpolated or annualized, and missing periods stay blank. A company’s capital expenditure is companywide, not AI-only or limited to one country.</li>
+<li><strong>Projects as disclosed.</strong> Amounts are recorded with their scope, such as a campus, a phase or a cumulative use of raised funds, and a planned investment is kept apart from money already spent. A Chinese project name is shown only where it appears in the cited source.</li>
+<li><strong>Definitions.</strong> The Data page gives each measure’s definition, coverage and sources. <a href="index.html?view=data#definitions">Definitions and scope</a></li>
+</ul>
+
+<h2 id="updates">Updates and versions</h2>
+<p>The tracker is updated after company reporting periods and official statistical releases. Each release carries a dataset version; the current one is <code>a79d2eb714884b21</code>. Official sources revise earlier figures, the Census Bureau every month, so a citation should give the version it used.</p>
+
+<h2 id="cite">How to cite</h2>
+<p class="cite-text">AI Spending Tracker, dataset a79d2eb714884b21. https://aispending.github.io/</p>
+<p>Selected charts have their own citation and a CSV kept under the dataset version, so the file stays available after later updates.</p>
+
+<h2 id="authors">Authors</h2>
+<p>Zhuowen Li</p>
+</main></body></html>
