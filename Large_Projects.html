@@ -18,7 +18,7 @@ nav[role=tablist] { align-items: baseline; }
 @media (max-width: 600px) {
   .tracker-header-inner { padding-top: .45rem; }
   .tracker-tagline { margin-bottom: .3rem; font-size: .91rem; }
-  nav.tracker-nav { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 0 1.5rem; }
+  nav.tracker-nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
   .tracker-nav a { font-size: .875rem; }
 }
 @media print {
@@ -27,9 +27,10 @@ nav[role=tablist] { align-items: baseline; }
 }
 </style><body class="tracker-page tracker-projects"><header class="tracker-header"><div class="tracker-header-inner"><a class="tracker-title" href="index.html">AI Spending Tracker</a><p class="tracker-tagline">Tracking the money behind the AI boom.</p><nav class="tracker-nav" aria-label="Research topics">
 <a href="index.html">Capital Expenditure</a>
+<a href="index.html?view=revenue">Revenue</a>
 <a href="Large_Projects.html">Major Projects</a>
 <a href="Large_Projects.html#financing">Financing</a>
-<a href="index.html?view=cloud-revenue">Cloud Revenue</a>
+<a href="index.html?view=data">Data</a>
 </nav></div></header><script>
 (() => {
   const header = document.querySelector('.tracker-header');
