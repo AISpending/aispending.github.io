@@ -12,6 +12,7 @@ body.tracker-page { max-width: none; margin: 0; padding: 0; }
 nav.tracker-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.4rem; margin: 0; padding: .15rem 0 0; border: 0; border-top: 1px solid #dde4e8; }
 .tracker-nav a { padding: .24rem 0; color: #285c71; font: 600 .94rem/1.45 system-ui, sans-serif; text-decoration: none; }
 .tracker-nav a:hover, .tracker-nav a:focus-visible, .tracker-title:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+.tracker-nav a[aria-current=page] { color: #24323b; text-decoration: underline 2px #28617a; text-underline-offset: .42em; }
 nav[role=tablist] { align-items: baseline; }
 .source-review-link { font-size: .875rem; }
 #financing li { margin: .55rem 0; }
@@ -39,6 +40,18 @@ nav[role=tablist] { align-items: baseline; }
     '--tracker-header-height', header.getBoundingClientRect().height + 'px');
   measure();
   new ResizeObserver(measure).observe(header);
+  // Mark the section the reader is in.
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const view = new URLSearchParams(location.search).get('view');
+  const current = () => page === 'Large_Projects.html'
+    ? (location.hash === '#financing' ? 'Large_Projects.html#financing' : 'Large_Projects.html')
+    : page === 'index.html'
+      ? ({revenue: 'index.html?view=revenue', 'cloud-revenue': 'index.html?view=revenue', data: 'index.html?view=data'}[view] || 'index.html')
+      : '';
+  const mark = () => header.querySelectorAll('.tracker-nav a').forEach(link =>
+    link.getAttribute('href') === current() ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current'));
+  mark();
+  addEventListener('hashchange', mark);
 })();
 </script>
 <main><h1>Official-source observation review</h1><p>514 of 514 published observations reproduced from official sources.</p>
