@@ -56,6 +56,7 @@ nav[role=tablist] { align-items: baseline; }
 .cite { margin: 10px 0 0; font-size: 13px; }
 .cite summary { color: #28617a; cursor: pointer; }
 .cite p { margin: 6px 0 0; }
+.cite .cite-text { padding: 8px 10px; background: #f2f6f8; overflow-wrap: anywhere; }
 .chart:target { animation: chart-target 2.4s ease-out; }
 @keyframes chart-target { from { background: #eef4f6; } to { background: transparent; } }
 @media (max-width: 760px) {
@@ -116,7 +117,7 @@ const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:3}),when=x=
 
 const byid=new Map(D.records.map(r=>[r.record_id,r]));const publishedMap=new Map(D.published.map(r=>[r.record_id,r]));
 $('#lastsuccess').hidden=true;
-$('#status').textContent=D.published.length+' verified observations · '+Object.keys(D.metrics).length+' series · '+Object.keys(D.project_cases).length+' company cases';
+$('#status').textContent="Data as of December 1, 2026 · "+D.published.length+' verified observations · '+Object.keys(D.metrics).length+' series · '+Object.keys(D.project_cases).length+' company cases';
 $('#footer').textContent='Financial dataset '+D.metadata.dataset_version;
 function tab(name){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===name)));['overview','explore','coverage','definitions','updates'].forEach(t=>$('#'+t).hidden=t!==name)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -132,7 +133,7 @@ function companyName(key){if(key.startsWith('china_mobile_'))return 'China Mobil
 const COMPANY={"names": {"Alibaba": "阿里巴巴", "Tencent": "腾讯", "Baidu": "百度", "China Mobile": "中国移动", "China Telecom": "中国电信", "China Unicom": "中国联通", "GDS": "万国数据", "VNET": "世纪互联", "Huawei": "华为", "Zhipu": "智谱", "Moonshot / Kimi": "月之暗面", "ByteDance": "字节跳动"}, "china": ["Alibaba", "Tencent", "Baidu", "China Mobile", "China Telecom", "China Unicom", "GDS", "VNET", "Huawei", "Zhipu", "Moonshot / Kimi", "ByteDance", "MiniMax"]},ZH=COMPANY.names;
 function companyLabel(c){return ZH[c]?c+' '+ZH[c]:c}
 const publicSite = true;
-const citable = {"census_private_data_center": {"csv": "data/a79d2eb714884b21/census_private_data_center.csv", "url": "https://aispending.github.io/index.html?view=capex#chart-census_private_data_center"}, "alphabet_cash_ppe": {"csv": "data/a79d2eb714884b21/alphabet_cash_ppe.csv", "url": "https://aispending.github.io/index.html?view=capex#chart-alphabet_cash_ppe"}};
+const citable = {"census_private_data_center": {"csv": "data/a79d2eb714884b21/census_private_data_center.csv", "url": "https://aispending.github.io/index.html?view=capex#chart-census_private_data_center", "text": "Zhuowen Li, \u201cUS private data center construction,\u201d AI Spending Tracker, data as of December 1, 2026 (dataset a79d2eb714884b21), https://aispending.github.io/index.html?view=capex#chart-census_private_data_center."}, "alphabet_cash_ppe": {"csv": "data/a79d2eb714884b21/alphabet_cash_ppe.csv", "url": "https://aispending.github.io/index.html?view=capex#chart-alphabet_cash_ppe", "text": "Zhuowen Li, \u201cAlphabet cash purchases of PP&E,\u201d AI Spending Tracker, data as of December 1, 2026 (dataset a79d2eb714884b21), https://aispending.github.io/index.html?view=capex#chart-alphabet_cash_ppe."}};
 const view = new URLSearchParams(location.search).get('view') || '';
 const CHINA = new Set(COMPANY.china);
 const GROUPS = ['US companies', 'Chinese companies', 'Domestic statistics'];
@@ -204,11 +205,12 @@ function chartCard(key, m, start) {
  // The title usually names the company already; then only the Chinese name is added.
  const company = companyName(key), named = company.split(' / ').some(part => m.name.includes(part));
  const meta = [named ? (ZH[company] ? `<span lang="zh-CN">${esc(ZH[company])}</span>` : '') : esc(companyLabel(company)), esc(m.frequency), esc(m.geography)].filter(Boolean).join(' · ');
- const c = citable[key], cite = c && latest ? `<details class="cite"><summary>Cite this chart</summary><p>AI Spending Tracker, “${esc(m.name)},” data through ${esc(latest.period)}, dataset ${esc(D.metadata.dataset_version)}. <a href="${esc(c.url)}">${esc(c.url)}</a></p><p><a href="${esc(c.csv)}" download>Download this chart’s data (CSV)</a>. The file is kept under this dataset version, so the link still works after later updates.</p></details>` : '';
+ const c = citable[key], cite = c && latest ? `<details class="cite"><summary>Cite this chart</summary><p class="cite-text">${esc(c.text).replace(esc(c.url), `<a href="${esc(c.url)}">${esc(c.url)}</a>`)}</p><p><button class="link" data-copy>Copy citation</button> · <a href="${esc(c.csv)}" download>Data for this version (CSV)</a></p></details>` : '';
  const div = document.createElement('div'); div.className = 'chart'; div.id = 'chart-' + key;
  div.innerHTML = `<h3>${esc(m.name)}</h3><p class="meta">${meta}</p>${latest ? `<p class="figure"><span class="value" title="${esc(fmt(latest.value / divisor))}">${isRate ? latest.value.toFixed(1) + '%' : disp(latest.value / divisor)}</span><span class="unit">${esc(unit)} · ${esc(latest.period)}</span></p><p class="change">${change}</p>` : ''}${graph}<p class="scope">${esc(m.scope)}</p><div class="chart-actions"><button class="link" data-explore="${key}">Explore records</button>${caseLink}</div>${cite}`;
  div.querySelectorAll('[data-record]').forEach(b => { b.onclick = () => showRecord(b.dataset.record, true); b.onkeydown = e => { if (e.key === 'Enter') showRecord(b.dataset.record, true) } });
  div.querySelector('[data-explore]').onclick = () => { $('#metric').value = key; $('#verification').value = 'verified'; refresh(); tab('explore') };
+ div.querySelector('[data-copy]')?.addEventListener('click', async e => { const b = e.currentTarget, t = div.querySelector('.cite-text'); try { await navigator.clipboard.writeText(t.textContent); b.textContent = 'Copied' } catch { getSelection().selectAllChildren(t) } setTimeout(() => b.textContent = 'Copy citation', 2000) });
  return div;
 }
 function renderCharts() {
